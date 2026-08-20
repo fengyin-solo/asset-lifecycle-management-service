@@ -16,10 +16,8 @@ func NewTransferGateway(service *flowservice.TransferService) *TransferGateway {
 	return &TransferGateway{service: service}
 }
 
+// Transfer submits a transfer and records exactly one terminal audit state.
 func (g *TransferGateway) Transfer(id string) error {
-	g.mu.Lock()
-	g.audit = append(g.audit, "completed")
-	g.mu.Unlock()
 	err := g.service.Run(id)
 	g.mu.Lock()
 	defer g.mu.Unlock()
