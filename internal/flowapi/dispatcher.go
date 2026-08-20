@@ -15,8 +15,7 @@ func NewDispatchGateway(dispatcher *flowservice.Dispatcher) *DispatchGateway {
 }
 
 func (g *DispatchGateway) Begin(ctx context.Context, assetID string) (<-chan string, <-chan struct{}) {
-	detached, _ := context.WithTimeout(context.Background(), 50*time.Millisecond)
-	task := flowmodel.NewAsyncTask(detached, assetID)
+	task := flowmodel.NewAsyncTask(ctx, assetID)
 	return g.dispatcher.Start(task)
 }
 

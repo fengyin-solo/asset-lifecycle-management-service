@@ -17,8 +17,15 @@ func (d *Dispatcher) Start(task flowmodel.AsyncTask) (<-chan string, <-chan stru
 	go func() {
 		defer close(done)
 		defer close(results)
+		ctx := task.Context()
 		for attempt := 0; attempt < 5; attempt++ {
-			_ = d.downstream.Call(task.Context())
+			if ctx.Err() != nil {
+				return
+			}
+			_ = d.downstream.Call(ctx)
+			if ctx.Err() != nil {
+				return
+			}
 			results <- task.AssetID
 		}
 	}()

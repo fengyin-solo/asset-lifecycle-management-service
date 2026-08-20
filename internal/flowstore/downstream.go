@@ -21,8 +21,12 @@ func (d *Downstream) Call(ctx context.Context) error {
 	d.calls++
 	d.mu.Unlock()
 	d.Started <- struct{}{}
-	<-time.After(40 * time.Millisecond)
-	return context.DeadlineExceeded
+	select {
+	case <-time.After(40 * time.Millisecond):
+		return context.DeadlineExceeded
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }
 
 func (d *Downstream) Calls() int {
