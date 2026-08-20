@@ -20,6 +20,10 @@ func NewJobGateway(coordinator *flowservice.JobCoordinator) *JobGateway {
 func (g *JobGateway) remember(candidate flowmodel.RetryJob) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
+	current, ok := g.cache[candidate.ID]
+	if ok && !candidate.CanReplace(current) {
+		return
+	}
 	g.cache[candidate.ID] = candidate
 }
 

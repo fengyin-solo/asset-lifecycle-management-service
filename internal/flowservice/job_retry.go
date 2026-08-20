@@ -17,14 +17,14 @@ func NewJobCoordinator(store *flowstore.JobStore, effects *flowstore.EffectSink)
 func (c *JobCoordinator) Start(id string) flowmodel.RetryJob {
 	job := flowmodel.RetryJob{ID: id, Version: 1, State: "processing"}
 	c.store.Apply(job)
-	c.effects.Do("retire:" + id + ":attempt:1")
+	c.effects.Do("retire:" + id)
 	return job.Clone()
 }
 
 func (c *JobCoordinator) RetrySuccess(id string) flowmodel.RetryJob {
 	job := flowmodel.RetryJob{ID: id, Version: 2, State: "succeeded"}
 	c.store.Apply(job)
-	c.effects.Do("retire:" + id + ":attempt:2")
+	c.effects.Do("retire:" + id)
 	return job.Clone()
 }
 
