@@ -17,14 +17,15 @@ func NewBatchAuditGateway(service *flowservice.ResourceBatchService) *BatchAudit
 }
 
 func (g *BatchAuditGateway) Run(items []string) error {
-	g.mu.Lock()
-	g.audit = append(g.audit, "completed")
-	g.mu.Unlock()
 	err := g.service.Process(items)
+	g.mu.Lock()
 	if err != nil {
-		return err
+		g.audit = append(g.audit, "failed")
+	} else {
+		g.audit = append(g.audit, "completed")
 	}
-	return nil
+	g.mu.Unlock()
+	return err
 }
 
 func (g *BatchAuditGateway) Audit() []string {

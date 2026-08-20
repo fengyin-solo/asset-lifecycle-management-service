@@ -20,12 +20,13 @@ func (l *TransactionLedger) Execute(item string) error {
 }
 
 func (l *TransactionLedger) Finish(item string, workErr error) error {
+	if workErr != nil {
+		// rollback: the failed item must not be persisted; propagate the error
+		return workErr
+	}
 	l.mu.Lock()
 	l.committed = append(l.committed, item)
 	l.mu.Unlock()
-	if workErr != nil {
-		return nil
-	}
 	return nil
 }
 

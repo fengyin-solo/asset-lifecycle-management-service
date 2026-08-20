@@ -29,9 +29,16 @@ func (p *ResourcePool) Acquire() (*Lease, error) {
 }
 
 func (l *Lease) Close() {
-	if l != nil {
-		l.closed = true
+	if l == nil {
+		return
 	}
+	l.pool.mu.Lock()
+	defer l.pool.mu.Unlock()
+	if l.closed {
+		return
+	}
+	l.closed = true
+	l.pool.active--
 }
 
 func (p *ResourcePool) Active() int {

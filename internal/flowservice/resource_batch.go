@@ -20,10 +20,11 @@ func (s *ResourceBatchService) Process(items []string) error {
 		if err != nil {
 			return err
 		}
-		defer lease.Close()
 		workErr := s.ledger.Execute(item)
-		if err := s.ledger.Finish(item, workErr); err != nil {
-			continue
+		finishErr := s.ledger.Finish(item, workErr)
+		lease.Close() // release the lease promptly, one item at a time
+		if finishErr != nil {
+			return finishErr
 		}
 	}
 	return nil
